@@ -1,25 +1,36 @@
 using UnityEngine;
-using TMPro;
 public class NotebookInteraction : MonoBehaviour
 {
     [Header("UI References")]
     public GameObject readNoteText;
     public GameObject notebookPanel;
+    [Header("Page Audio")]
+    public AudioSource pageAudioSource;
+    public AudioClip pageOpenSound;
+    public AudioClip pageCloseSound;
     private bool playerNearby = false;
     private bool notebookOpen = false;
     void Start()
     {
         readNoteText.SetActive(false);
         notebookPanel.SetActive(false);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
     void Update()
     {
-        if (playerNearby && !notebookOpen && Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E))
         {
-            OpenNotebook();
+            if (notebookOpen)
+            {
+                CloseNotebook();
+            }
+            else if (playerNearby)
+            {
+                OpenNotebook();
+            }
         }
-        if (notebookOpen &&
-            (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape)))
+        if (notebookOpen && Input.GetKeyDown(KeyCode.Escape))
         {
             CloseNotebook();
         }
@@ -29,7 +40,8 @@ public class NotebookInteraction : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             playerNearby = true;
-            readNoteText.SetActive(true);
+            if (!notebookOpen)
+                readNoteText.SetActive(true);
         }
     }
     void OnTriggerExit(Collider other)
@@ -37,7 +49,8 @@ public class NotebookInteraction : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             playerNearby = false;
-            readNoteText.SetActive(false);
+            if (!notebookOpen)
+                readNoteText.SetActive(false);
         }
     }
     void OpenNotebook()
@@ -45,6 +58,8 @@ public class NotebookInteraction : MonoBehaviour
         notebookOpen = true;
         readNoteText.SetActive(false);
         notebookPanel.SetActive(true);
+        if (pageAudioSource != null && pageOpenSound != null)
+            pageAudioSource.PlayOneShot(pageOpenSound);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -52,6 +67,8 @@ public class NotebookInteraction : MonoBehaviour
     {
         notebookOpen = false;
         notebookPanel.SetActive(false);
+        if (pageAudioSource != null && pageCloseSound != null)
+            pageAudioSource.PlayOneShot(pageCloseSound);
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
